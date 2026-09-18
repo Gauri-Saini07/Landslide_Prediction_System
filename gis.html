@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>NER-SAFE GIS Monitoring</title>
+
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+}
+
+/* =========================
+   HEADER
+   ========================= */
+
+.header {
+
+    height: 62px;
+
+    background: #111827;
+
+    color: white;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0 24px;
+
+    border-bottom: 2px solid #334155;
+}
+
+.title {
+
+    font-size: 24px;
+
+    font-weight: bold;
+}
+
+.subtitle {
+
+    font-size: 13px;
+
+    color: #94a3b8;
+
+    margin-top: 3px;
+}
+
+/* =========================
+   GIS STATUS
+   ========================= */
+
+.status {
+
+    background: #064e3b;
+
+    color: #6ee7b7;
+
+    padding: 10px 18px;
+
+    border-radius: 25px;
+
+    font-size: 13px;
+
+    font-weight: bold;
+}
+
+.status.offline {
+
+    background: #450a0a;
+
+    color: #fca5a5;
+}
+
+/* =========================
+   MAP
+   ========================= */
+
+#map {
+
+    height: calc(100vh - 62px);
+
+    width: 100%;
+}
+
+/* =========================
+   LEGEND
+   ========================= */
+
+.legend {
+
+    background: #111827;
+
+    color: white;
+
+    padding: 14px;
+
+    border-radius: 10px;
+
+    line-height: 26px;
+
+    box-shadow:
+        0 3px 15px rgba(0,0,0,0.4);
+}
+
+.legend h3 {
+
+    margin: 0 0 8px 0;
+
+    font-size: 15px;
+}
+
+.dot {
+
+    display: inline-block;
+
+    width: 14px;
+
+    height: 14px;
+
+    border-radius: 50%;
+
+    margin-right: 8px;
+}
+
+.safe {
+    background: #22c55e;
+}
+
+.moderate {
+    background: #eab308;
+}
+
+.high {
+    background: #f97316;
+}
+
+.critical {
+    background: #ef4444;
+}
+
+/* =========================
+   POPUP
+   ========================= */
+
+.popup {
+
+    font-family: Arial, sans-serif;
+
+    font-size: 14px;
+
+    line-height: 22px;
+}
+
+.popup-title {
+
+    font-size: 16px;
+
+    font-weight: bold;
+
+    margin-bottom: 5px;
+}
+
+/* =========================
+   LIVE MARKER
+   ========================= */
+
+.live-marker {
+
+    width: 30px;
+
+    height: 30px;
+
+    border-radius: 50%;
+
+    border: 4px solid white;
+
+    box-shadow:
+        0 0 0 5px rgba(239,68,68,0.20),
+        0 0 20px rgba(239,68,68,0.80);
+}
+
+/* =========================
+   LIVE PANEL
+   ========================= */
+
+.live-panel {
+
+    background: #111827;
+
+    color: white;
+
+    padding: 12px 15px;
+
+    border-radius: 10px;
+
+    box-shadow:
+        0 3px 15px rgba(0,0,0,0.4);
+
+    min-width: 210px;
+}
+
+.live-panel-title {
+
+    font-weight: bold;
+
+    margin-bottom: 6px;
+}
+
+.live-panel-row {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+    font-size: 12px;
+
+    line-height: 20px;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     HEADER
+     ===================================================== -->
+
+<div class="header">
+
+    <div>
+
+        <div class="title">
+            NER-SAFE GIS Monitoring
+        </div>
+
+        <div class="subtitle">
+            Government of India Map-Based Landslide Risk Monitoring
+        </div>
+
+    </div>
+
+
+    <div
+        class="status"
+        id="gisStatus">
+
+        ● GIS SYSTEM ACTIVE
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     MAP
+     ===================================================== -->
+
+<div id="map"></div>
+
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+
+<script>
+
+/* =========================================================
+   CONFIGURATION
+   ========================================================= */
+
+const BACKEND_URL =
+    "http://127.0.0.1:8000/latest";
+
+const INDIA_GEOJSON =
+    "india_boundary_fixed.geojson";
+
+
+/* =========================================================
+   INITIAL MAP
+   ========================================================= */
+
+const map = L.map("map");
+
+
+/* =========================================================
+   OPEN STREET MAP BASE LAYER
+   ========================================================= */
+
+L.tileLayer(
+
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+
+    {
+        maxZoom: 18,
+
+        attribution:
+            "&copy; OpenStreetMap contributors"
+    }
+
+).addTo(map);
+
+
+/* =========================================================
+   DEFAULT VIEW
+   ========================================================= */
+
+map.setView(
+    [26.2, 92.9],
+    6
+);
+
+
+/* =========================================================
+   OFFICIAL INDIA GEOJSON
+   ========================================================= */
+
+fetch(INDIA_GEOJSON)
+
+.then(response => {
+
+    if (!response.ok) {
+
+        throw new Error(
+            "India GeoJSON file not found"
+        );
+
+    }
+
+    return response.json();
+
+})
+
+.then(data => {
+
+    const indiaLayer =
+        L.geoJSON(
+
+            data,
+
+            {
+
+                style: {
+
+                    color: "#dc2626",
+
+                    weight: 4,
+
+                    opacity: 1,
+
+                    fillColor: "#facc15",
+
+                    fillOpacity: 0.12
+                },
+
+
+                onEachFeature:
+                function(feature, layer) {
+
+                    layer.bindPopup(`
+
+                        <div class="popup">
+
+                            <div class="popup-title">
+                                🇮🇳 INDIA
+                            </div>
+
+                            Official Survey of India
+                            Boundary Data
+
+                            <br><br>
+
+                            <b>NER-SAFE GIS Layer</b>
+
+                        </div>
+
+                    `);
+
+                }
+
+            }
+
+        ).addTo(map);
+
+
+    /* ==============================
+       FIT COMPLETE INDIA BOUNDARY
+       ============================== */
+
+    const bounds =
+        indiaLayer.getBounds();
+
+
+    if (bounds.isValid()) {
+
+        map.fitBounds(
+
+            bounds,
+
+            {
+                padding: [25, 25]
+            }
+
+        );
+
+    }
+
+})
+
+.catch(error => {
+
+    console.error(
+        "India boundary error:",
+        error
+    );
+
+    alert(
+
+        "India boundary load nahi hua.\n\n" +
+
+        "Check karo ki:\n" +
+
+        "india_boundary_fixed.geojson\n" +
+
+        "gis.html ke same folder mein hai."
+
+    );
+
+});
+
+
+/* =========================================================
+   NORTHEAST INDIA MONITORING LOCATIONS
+   ========================================================= */
+
+const locations = [
+
+    {
+        name: "Assam",
+        lat: 26.2006,
+        lon: 92.9376,
+        risk: "SAFE"
+    },
+
+    {
+        name: "Arunachal Pradesh",
+        lat: 28.2180,
+        lon: 94.7278,
+        risk: "MODERATE"
+    },
+
+    {
+        name: "Meghalaya",
+        lat: 25.4670,
+        lon: 91.3662,
+        risk: "HIGH"
+    },
+
+    {
+        name: "Nagaland",
+        lat: 26.1584,
+        lon: 94.5624,
+        risk: "MODERATE"
+    },
+
+    {
+        name: "Manipur",
+        lat: 24.6637,
+        lon: 93.9063,
+        risk: "HIGH"
+    },
+
+    {
+        name: "Mizoram",
+        lat: 23.1645,
+        lon: 92.9376,
+        risk: "MODERATE"
+    },
+
+    {
+        name: "Tripura",
+        lat: 23.9408,
+        lon: 91.9882,
+        risk: "SAFE"
+    },
+
+    {
+        name: "Sikkim",
+        lat: 27.5330,
+        lon: 88.5122,
+        risk: "HIGH"
+    }
+
+];
+
+
+/* =========================================================
+   RISK COLOR FUNCTION
+   ========================================================= */
+
+function getColor(risk) {
+
+    if (risk === "SAFE") {
+
+        return "#22c55e";
+
+    }
+
+    if (risk === "MODERATE") {
+
+        return "#eab308";
+
+    }
+
+    if (risk === "HIGH") {
+
+        return "#f97316";
+
+    }
+
+    if (risk === "CRITICAL") {
+
+        return "#ef4444";
+
+    }
+
+    return "#64748b";
+}
+
+
+/* =========================================================
+   STATIC STATE MARKERS
+   ========================================================= */
+
+const stateMarkers = {};
+
+
+locations.forEach(location => {
+
+    const marker =
+        L.circleMarker(
+
+            [
+                location.lat,
+                location.lon
+            ],
+
+            {
+
+                radius: 9,
+
+                color: "#ffffff",
+
+                weight: 2,
+
+                fillColor:
+                    getColor(location.risk),
+
+                fillOpacity: 0.9
+
+            }
+
+        ).addTo(map);
+
+
+    marker.bindPopup(`
+
+        <div class="popup">
+
+            <div class="popup-title">
+                ${location.name}
+            </div>
+
+            <b>Prototype Monitoring Zone</b>
+
+            <br>
+
+            Demo Risk:
+            <b>${location.risk}</b>
+
+            <br>
+
+            Monitoring Status:
+            <b>ACTIVE</b>
+
+        </div>
+
+    `);
+
+
+    stateMarkers[location.name] =
+        marker;
+
+});
+
+
+/* =========================================================
+   LIVE SENSOR LOCATION
+   ========================================================= */
+
+/*
+   Current physical ESP32 node is represented
+   in Assam for the prototype demonstration.
+*/
+
+const liveSensorLocation = [
+
+    26.2006,
+    92.9376
+
+];
+
+
+let liveMarker = null;
+
+
+/* =========================================================
+   CREATE LIVE MARKER ICON
+   ========================================================= */
+
+function createLiveIcon(color) {
+
+    return L.divIcon({
+
+        className: "",
+
+        html: `
+
+            <div
+                class="live-marker"
+                style="
+                    background:${color};
+                    box-shadow:
+                    0 0 0 5px ${color}33,
+                    0 0 25px ${color};
+                ">
+            </div>
+
+        `,
+
+        iconSize: [30, 30],
+
+        iconAnchor: [15, 15]
+
+    });
+
+}
+
+
+/* =========================================================
+   LIVE GIS UPDATE
+   ========================================================= */
+
+async function updateLiveRisk() {
+
+    try {
+
+        const response =
+            await fetch(
+                BACKEND_URL,
+                {
+                    cache: "no-store"
+                }
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Backend unavailable"
+            );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        /* ==============================
+           CHECK BACKEND DATA
+           ============================== */
+
+        if (
+            !data ||
+            !data.last_seen ||
+            !data.ml_status
+        ) {
+
+            throw new Error(
+                "No live sensor data"
+            );
+
+        }
+
+
+        /* ==============================
+           GIS ONLINE
+           ============================== */
+
+        const gisStatus =
+            document.getElementById(
+                "gisStatus"
+            );
+
+
+        gisStatus.innerText =
+            "● GIS SYSTEM ACTIVE";
+
+        gisStatus.classList.remove(
+            "offline"
+        );
+
+
+        /* ==============================
+           RISK
+           ============================== */
+
+        const risk =
+            data.ml_status;
+
+
+        const color =
+            getColor(risk);
+
+
+        /* ==============================
+           CREATE / UPDATE LIVE MARKER
+           ============================== */
+
+        if (!liveMarker) {
+
+            liveMarker =
+                L.marker(
+
+                    liveSensorLocation,
+
+                    {
+                        icon:
+                            createLiveIcon(
+                                color
+                            ),
+
+                        zIndexOffset: 1000
+                    }
+
+                ).addTo(map);
+
+        }
+
+        else {
+
+            liveMarker.setIcon(
+                createLiveIcon(color)
+            );
+
+        }
+
+
+        /* ==============================
+           LIVE POPUP
+           ============================== */
+
+        liveMarker.bindPopup(`
+
+            <div class="popup">
+
+                <div class="popup-title">
+                    📡 LIVE ESP32 SENSOR NODE
+                </div>
+
+                <b>Location:</b>
+                Assam, Northeast India
+
+                <br>
+
+                <b>ML Risk:</b>
+                <span
+                    style="
+                        color:${color};
+                        font-weight:bold;
+                    ">
+                    ${risk}
+                </span>
+
+                <br>
+
+                <b>ML Confidence:</b>
+                ${data.ml_confidence ?? "--"}%
+
+                <br>
+
+                <b>Rain Sensor:</b>
+                ${data.rain_percent ?? "--"}%
+
+                <br>
+
+                <b>Soil Moisture:</b>
+                ${data.soil_percent ?? "--"}%
+
+                <br>
+
+                <b>Road:</b>
+                ${data.road_status ?? "--"}
+
+                <br>
+
+                <b>Emergency Priority:</b>
+                ${data.emergency_priority ?? "--"}
+
+                <br><br>
+
+                <b>Sensor Status:</b>
+                <span style="color:#22c55e;">
+                    ACTIVE
+                </span>
+
+            </div>
+
+        `);
+
+
+        /* =================================================
+           UPDATE ASSAM STATIC MARKER TOO
+           ================================================= */
+
+        if (stateMarkers["Assam"]) {
+
+            stateMarkers["Assam"].setStyle({
+
+                fillColor: color,
+
+                color: "#ffffff",
+
+                weight: 3,
+
+                fillOpacity: 0.95
+
+            });
+
+
+            stateMarkers["Assam"].bindPopup(`
+
+                <div class="popup">
+
+                    <div class="popup-title">
+                        📡 Assam — LIVE MONITORING
+                    </div>
+
+                    <b>ML Risk:</b>
+
+                    <span
+                        style="
+                            color:${color};
+                            font-weight:bold;
+                        ">
+                        ${risk}
+                    </span>
+
+                    <br>
+
+                    <b>Rain:</b>
+                    ${data.rain_percent ?? "--"}%
+
+                    <br>
+
+                    <b>Soil:</b>
+                    ${data.soil_percent ?? "--"}%
+
+                    <br>
+
+                    <b>Confidence:</b>
+                    ${data.ml_confidence ?? "--"}%
+
+                    <br>
+
+                    <b>Road:</b>
+                    ${data.road_status ?? "--"}
+
+                    <br>
+
+                    <b>Priority:</b>
+                    ${data.emergency_priority ?? "--"}
+
+                    <br><br>
+
+                    <b>ESP32 Sensor:</b>
+
+                    <span style="color:#22c55e;">
+                        ACTIVE
+                    </span>
+
+                </div>
+
+            `);
+
+        }
+
+
+        console.log(
+            "GIS LIVE:",
+            risk,
+            data.rain_percent,
+            data.soil_percent
+        );
+
+
+    }
+
+    catch (error) {
+
+        console.log(
+            "GIS backend unavailable:",
+            error
+        );
+
+
+        /* ==============================
+           GIS OFFLINE
+           ============================== */
+
+        const gisStatus =
+            document.getElementById(
+                "gisStatus"
+            );
+
+
+        gisStatus.innerText =
+            "● GIS BACKEND OFFLINE";
+
+
+        gisStatus.classList.add(
+            "offline"
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   START LIVE MONITORING
+   ========================================================= */
+
+updateLiveRisk();
+
+
+setInterval(
+
+    updateLiveRisk,
+
+    3000
+
+);
+
+
+/* =========================================================
+   RISK LEGEND
+   ========================================================= */
+
+const legend =
+    L.control({
+
+        position:
+            "bottomright"
+
+    });
+
+
+legend.onAdd =
+    function() {
+
+        const div =
+            L.DomUtil.create(
+                "div",
+                "legend"
+            );
+
+
+        div.innerHTML = `
+
+            <h3>
+                Risk Level
+            </h3>
+
+            <div>
+
+                <span
+                    class="dot safe">
+                </span>
+
+                SAFE
+
+            </div>
+
+
+            <div>
+
+                <span
+                    class="dot moderate">
+                </span>
+
+                MODERATE
+
+            </div>
+
+
+            <div>
+
+                <span
+                    class="dot high">
+                </span>
+
+                HIGH
+
+            </div>
+
+
+            <div>
+
+                <span
+                    class="dot critical">
+                </span>
+
+                CRITICAL
+
+            </div>
+
+        `;
+
+
+        return div;
+
+    };
+
+
+legend.addTo(map);
+
+
+/* =========================================================
+   END
+   ========================================================= */
+
+</script>
+
+</body>
+
+</html>

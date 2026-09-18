@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>
+        NER-SAFE | Landslide Early Warning System
+    </title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #07111f;
+            color: #e8eef7;
+        }
+
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        header {
+            background: #0b1728;
+            border-bottom: 1px solid #24344a;
+            padding: 18px 30px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+
+        .logo {
+            font-size: 34px;
+        }
+
+
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+
+        .subtitle {
+            font-size: 13px;
+            color: #8ea3ba;
+            margin-top: 4px;
+        }
+
+
+        .online {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+
+            padding: 8px 14px;
+            border-radius: 20px;
+
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+
+        /* =========================
+           CONTAINER
+        ========================= */
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+            padding: 25px;
+        }
+
+
+        /* =========================
+           TOP CARDS
+        ========================= */
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+
+        .card {
+            background: #0d1b2d;
+            border: 1px solid #24344a;
+
+            border-radius: 14px;
+            padding: 22px;
+
+            box-shadow:
+                0 8px 25px rgba(0, 0, 0, 0.18);
+        }
+
+
+        .card-title {
+            color: #8ea3ba;
+
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+
+        .big-value {
+            font-size: 36px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+
+        .small-text {
+            font-size: 12px;
+            color: #8094aa;
+            margin-top: 7px;
+        }
+
+
+        /* =========================
+           RISK COLORS
+        ========================= */
+
+        .risk-card {
+            border-left: 5px solid #64748b;
+        }
+
+
+        .risk-safe {
+            color: #4ade80;
+        }
+
+
+        .risk-moderate {
+            color: #facc15;
+        }
+
+
+        .risk-high {
+            color: #fb923c;
+        }
+
+
+        .risk-critical {
+            color: #ef4444;
+        }
+
+
+        .risk-score {
+            font-size: 15px;
+            color: #a9b9ca;
+            margin-top: 8px;
+        }
+
+
+        /* =========================
+           MAIN GRID
+        ========================= */
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+
+        .section-title {
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+
+        /* =========================
+           ANALYTICS
+        ========================= */
+
+        .analytics-box {
+            background: #101f32;
+            border-radius: 10px;
+
+            padding: 18px;
+            margin-bottom: 12px;
+        }
+
+
+        .analytics-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 10px;
+        }
+
+
+        .bar-container {
+            width: 100%;
+            height: 10px;
+
+            background: #1d3047;
+
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+
+        .bar {
+            height: 100%;
+            width: 0%;
+
+            border-radius: 10px;
+
+            transition: width 0.5s;
+
+            background: #22c55e;
+        }
+
+
+        .bar.rain {
+            background: #38bdf8;
+        }
+
+
+        .bar.soil {
+            background: #a78bfa;
+        }
+
+
+        /* =========================
+           ALERT
+        ========================= */
+
+        .alert {
+            border-radius: 10px;
+
+            padding: 16px;
+            margin-bottom: 12px;
+
+            background: #101f32;
+
+            border-left: 4px solid #22c55e;
+        }
+
+
+        .alert.high {
+            border-left-color: #fb923c;
+        }
+
+
+        .alert.critical {
+            border-left-color: #ef4444;
+
+            background:
+                rgba(239, 68, 68, 0.08);
+        }
+
+
+        .alert-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+
+        .alert-text {
+            font-size: 13px;
+            color: #9db0c5;
+        }
+
+
+        /* =========================
+           ROAD
+        ========================= */
+
+        .road-box {
+            display: flex;
+
+            justify-content: space-between;
+            align-items: center;
+
+            padding: 16px;
+
+            background: #101f32;
+
+            border-radius: 10px;
+
+            margin-top: 10px;
+        }
+
+
+        .road-status {
+            color: #8ea3ba;
+
+            font-weight: bold;
+        }
+
+
+        .priority {
+            padding: 6px 12px;
+
+            border-radius: 15px;
+
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+
+        .p1 {
+            background:
+                rgba(239, 68, 68, 0.15);
+
+            color: #f87171;
+        }
+
+
+        .p2 {
+            background:
+                rgba(250, 204, 21, 0.15);
+
+            color: #facc15;
+        }
+
+
+        .p3 {
+            background:
+                rgba(34, 197, 94, 0.15);
+
+            color: #4ade80;
+        }
+
+
+        /* =========================
+           BOTTOM
+        ========================= */
+
+        .bottom-grid {
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 18px;
+
+            margin-top: 18px;
+        }
+
+
+        .sensor-row {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 10px;
+
+            margin-top: 12px;
+        }
+
+
+        .sensor-item {
+            background: #101f32;
+
+            border-radius: 9px;
+
+            padding: 14px;
+        }
+
+
+        .sensor-name {
+            font-size: 12px;
+            color: #8ea3ba;
+        }
+
+
+        .sensor-value {
+            font-size: 18px;
+            font-weight: bold;
+
+            margin-top: 6px;
+        }
+
+
+        .active {
+            color: #4ade80;
+        }
+
+
+        .offline {
+            color: #ef4444;
+        }
+
+
+        /* =========================
+           ML
+        ========================= */
+
+        .model-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 12px;
+        }
+
+
+        .model-item {
+            background: #101f32;
+
+            padding: 15px;
+
+            border-radius: 9px;
+        }
+
+
+        .model-label {
+            font-size: 11px;
+            color: #8094aa;
+        }
+
+
+        .model-value {
+            font-size: 18px;
+            font-weight: bold;
+
+            margin-top: 5px;
+        }
+
+
+        .live-active {
+            color: #4ade80;
+        }
+
+
+        .live-offline {
+            color: #ef4444;
+        }
+
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        footer {
+            text-align: center;
+
+            color: #60758c;
+
+            font-size: 12px;
+
+            padding: 25px;
+        }
+
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media(max-width: 1000px) {
+
+            .cards {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+
+            .main-grid,
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+
+        @media(max-width: 600px) {
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+
+            .sensor-row {
+                grid-template-columns:
+                    1fr 1fr;
+            }
+
+
+            .model-grid {
+                grid-template-columns: 1fr;
+            }
+
+
+            header {
+                padding: 15px;
+            }
+
+
+            .container {
+                padding: 15px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     HEADER
+========================= -->
+
+<header>
+
+    <div class="brand">
+
+        <div class="logo">
+            🌄
+        </div>
+
+
+        <div>
+
+            <div class="title">
+                NER-SAFE
+            </div>
+
+
+            <div class="subtitle">
+                AI Powered Landslide Early Warning & Monitoring System
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div
+        class="online"
+        id="systemStatus">
+
+        ● SYSTEM OFFLINE
+
+    </div>
+
+</header>
+
+
+
+<div class="container">
+
+
+    <!-- =========================
+         TOP CARDS
+    ========================= -->
+
+    <div class="cards">
+
+
+        <div
+            class="card risk-card"
+            id="riskCard">
+
+            <div class="card-title">
+                Current Risk
+            </div>
+
+
+            <div
+                class="big-value"
+                id="status">
+
+                OFFLINE
+
+            </div>
+
+
+            <div class="risk-score">
+
+                ML Risk Level:
+
+                <b id="risk">
+                    --
+                </b>
+
+                / 3
+
+            </div>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <div class="card-title">
+                Rain Sensor
+            </div>
+
+
+            <div
+                class="big-value"
+                id="rain">
+
+                --
+
+            </div>
+
+
+            <div class="small-text">
+                Live sensor reading
+            </div>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <div class="card-title">
+                Soil Moisture
+            </div>
+
+
+            <div
+                class="big-value"
+                id="soil">
+
+                --
+
+            </div>
+
+
+            <div class="small-text">
+                Ground moisture level
+            </div>
+
+        </div>
+
+
+
+        <div class="card">
+
+            <div class="card-title">
+                ML Confidence
+            </div>
+
+
+            <div
+                class="big-value"
+                id="confidence">
+
+                --
+
+            </div>
+
+
+            <div class="small-text">
+                Live prediction confidence
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         MAIN
+    ========================= -->
+
+    <div class="main-grid">
+
+
+        <!-- ANALYTICS -->
+
+        <div class="card">
+
+            <div class="section-title">
+                📊 Live Sensor Analytics
+            </div>
+
+
+            <div class="analytics-box">
+
+                <div class="analytics-row">
+
+                    <span>
+                        🌧️ Rain Intensity
+                    </span>
+
+
+                    <b id="rainAnalytics">
+                        --
+                    </b>
+
+                </div>
+
+
+                <div class="bar-container">
+
+                    <div
+                        class="bar rain"
+                        id="rainBar">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="analytics-box">
+
+                <div class="analytics-row">
+
+                    <span>
+                        🌱 Soil Moisture
+                    </span>
+
+
+                    <b id="soilAnalytics">
+                        --
+                    </b>
+
+                </div>
+
+
+                <div class="bar-container">
+
+                    <div
+                        class="bar soil"
+                        id="soilBar">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="analytics-box">
+
+                <div class="analytics-row">
+
+                    <span>
+                        🎯 ML Risk Classification
+                    </span>
+
+
+                    <b id="riskAnalytics">
+                        OFFLINE
+                    </b>
+
+                </div>
+
+
+                <div class="bar-container">
+
+                    <div
+                        class="bar"
+                        id="riskBar">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="analytics-box">
+
+                <div class="analytics-row">
+
+                    <span>
+                        📍 Monitoring Zone
+                    </span>
+
+
+                    <b>
+                        Northeast India
+                    </b>
+
+                </div>
+
+
+                <div class="small-text">
+
+                    Prototype sensor node connected
+                    through ESP32 and Wi-Fi.
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ALERT CENTER -->
+
+        <div class="card">
+
+            <div class="section-title">
+                🚨 Alert Center
+            </div>
+
+
+            <div id="alertContainer">
+
+                <div class="alert critical">
+
+                    <div class="alert-title">
+
+                        ⚠️ Sensor Network Offline
+
+                    </div>
+
+
+                    <div class="alert-text">
+
+                        No fresh ESP32 sensor data
+                        is currently available.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- ROAD -->
+
+            <div
+                class="section-title"
+                style="margin-top:25px;">
+
+                🛣️ Road Connectivity
+
+            </div>
+
+
+
+            <div class="road-box">
+
+                <div>
+
+                    <b>
+                        Primary Route
+                    </b>
+
+
+                    <div class="small-text">
+                        Emergency access route
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="road-status"
+                    id="roadStatus">
+
+                    UNKNOWN
+
+                </div>
+
+            </div>
+
+
+
+            <!-- EMERGENCY PRIORITY -->
+
+            <div class="road-box">
+
+                <div>
+
+                    <b>
+                        Emergency Priority
+                    </b>
+
+
+                    <div class="small-text">
+                        Response priority
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="priority p3"
+                    id="priority">
+
+                    --
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =========================
+         BOTTOM
+    ========================= -->
+
+    <div class="bottom-grid">
+
+
+        <!-- SENSOR NETWORK -->
+
+        <div class="card">
+
+            <div class="section-title">
+                📡 Sensor Network
+            </div>
+
+
+            <div class="sensor-row">
+
+
+                <div class="sensor-item">
+
+                    <div class="sensor-name">
+                        ESP32 Node
+                    </div>
+
+
+                    <div
+                        class="sensor-value offline"
+                        id="espStatus">
+
+                        OFFLINE
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="sensor-item">
+
+                    <div class="sensor-name">
+                        Rain Sensor
+                    </div>
+
+
+                    <div
+                        class="sensor-value offline"
+                        id="rainSensorStatus">
+
+                        OFFLINE
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="sensor-item">
+
+                    <div class="sensor-name">
+                        Soil Sensor
+                    </div>
+
+
+                    <div
+                        class="sensor-value offline"
+                        id="soilSensorStatus">
+
+                        OFFLINE
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="sensor-item">
+
+                    <div class="sensor-name">
+                        Last Update
+                    </div>
+
+
+                    <div
+                        class="sensor-value"
+                        id="time">
+
+                        OFFLINE
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- ML ENGINE -->
+
+        <div class="card">
+
+            <div class="section-title">
+                🤖 AI / ML Engine
+            </div>
+
+
+            <div class="model-grid">
+
+
+                <div class="model-item">
+
+                    <div class="model-label">
+                        MODEL
+                    </div>
+
+
+                    <div class="model-value">
+                        Random Forest
+                    </div>
+
+                </div>
+
+
+
+                <div class="model-item">
+
+                    <div class="model-label">
+                        VALIDATION ACCURACY
+                    </div>
+
+
+                    <div class="model-value">
+                        94.7%
+                    </div>
+
+                </div>
+
+
+
+                <div class="model-item">
+
+                    <div class="model-label">
+                        LIVE PREDICTION
+                    </div>
+
+
+                    <div
+                        class="model-value live-offline"
+                        id="livePrediction">
+
+                        OFFLINE
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div
+                class="small-text"
+                style="margin-top:18px;">
+
+                Random Forest model trained on a
+                synthetic domain-informed dataset.
+                Validation accuracy represents
+                model evaluation performance.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =========================
+     FOOTER
+========================= -->
+
+<footer>
+
+    NER-SAFE • Northeast India Landslide Early Warning System
+
+    <br>
+
+    Prototype | Real-time IoT + AI/ML + Emergency Monitoring
+
+</footer>
+
+
+
+<script>
+
+
+/*
+    ESP32 sends data approximately every 3 seconds.
+
+    If no fresh data arrives for 10 seconds,
+    dashboard considers the sensor node offline.
+*/
+
+const OFFLINE_TIMEOUT = 20000;
+let connectionFailures = 0;
+const MAX_FAILURES = 3;
+
+
+
+/*
+    =========================
+    UPDATE DASHBOARD
+    =========================
+*/
+
+async function updateDashboard() {
+
+    try {
+
+
+        const response =
+            await fetch(
+                "http://127.0.0.1:8000/latest"
+            );
+
+
+        const data =
+            await response.json();
+
+        connectionFailures = 0;
+
+
+
+        /*
+            =========================
+            NO DATA
+        =========================
+        */
+
+        if (
+            !data ||
+            !data.last_seen
+        ) {
+
+            setOffline();
+
+            return;
+
+        }
+
+
+
+        /*
+            =========================
+            DATA AGE
+        =========================
+        */
+
+        const lastSeen =
+            new Date(
+                data.last_seen
+            ).getTime();
+
+
+        const now =
+            Date.now();
+
+
+        const dataAge =
+            now - lastSeen;
+
+
+
+        /*
+            =========================
+            OLD DATA
+        =========================
+        */
+
+       if (
+    dataAge >
+    OFFLINE_TIMEOUT
+) {
+
+    connectionFailures++;
+
+    console.log(
+        "Stale sensor data. Failures:",
+        connectionFailures
+    );
+
+
+    if (
+        connectionFailures >= MAX_FAILURES
+    ) {
+
+        setOffline();
+
+    }
+
+    return;
+}
+
+
+
+        /*
+            =========================
+            SYSTEM ONLINE
+        =========================
+        */
+
+        document.getElementById(
+            "systemStatus"
+        ).innerText =
+            "● SYSTEM ONLINE";
+
+
+        document.getElementById(
+            "systemStatus"
+        ).style.color =
+            "#4ade80";
+
+
+
+        /*
+            =========================
+            SENSOR VALUES
+        =========================
+        */
+
+        document.getElementById(
+            "rain"
+        ).innerText =
+            data.rain_percent + "%";
+
+
+        document.getElementById(
+            "soil"
+        ).innerText =
+            data.soil_percent + "%";
+
+
+        document.getElementById(
+            "confidence"
+        ).innerText =
+            data.ml_confidence + "%";
+
+
+        document.getElementById(
+            "risk"
+        ).innerText =
+            data.ml_risk;
+
+
+        document.getElementById(
+            "status"
+        ).innerText =
+            data.ml_status;
+
+
+
+        /*
+            =========================
+            LAST UPDATE
+        =========================
+        */
+
+        const liveTime =
+            new Date(
+                data.last_seen
+            );
+
+
+        document.getElementById(
+            "time"
+        ).innerText =
+            liveTime.toLocaleTimeString();
+
+
+
+        /*
+            =========================
+            SENSOR STATUS
+        =========================
+        */
+
+        setSensorOnline(
+            "espStatus"
+        );
+
+
+        setSensorOnline(
+            "rainSensorStatus"
+        );
+
+
+        setSensorOnline(
+            "soilSensorStatus"
+        );
+
+
+
+        /*
+            =========================
+            LIVE ML
+        =========================
+        */
+
+        const livePrediction =
+            document.getElementById(
+                "livePrediction"
+            );
+
+
+        livePrediction.innerText =
+            "ACTIVE";
+
+
+        livePrediction.className =
+            "model-value live-active";
+
+
+
+        /*
+            =========================
+            ANALYTICS
+        =========================
+        */
+
+        document.getElementById(
+            "rainAnalytics"
+        ).innerText =
+            data.rain_percent + "%";
+
+
+        document.getElementById(
+            "soilAnalytics"
+        ).innerText =
+            data.soil_percent + "%";
+
+
+        document.getElementById(
+            "riskAnalytics"
+        ).innerText =
+            data.ml_status;
+
+
+
+        document.getElementById(
+            "rainBar"
+        ).style.width =
+            data.rain_percent + "%";
+
+
+        document.getElementById(
+            "soilBar"
+        ).style.width =
+            data.soil_percent + "%";
+
+
+
+        const riskPercentage =
+            (data.ml_risk / 3) * 100;
+
+
+        document.getElementById(
+            "riskBar"
+        ).style.width =
+            riskPercentage + "%";
+
+
+
+        /*
+            =========================
+            RISK COLORS
+        =========================
+        */
+
+        const status =
+            document.getElementById(
+                "status"
+            );
+
+
+        const riskCard =
+            document.getElementById(
+                "riskCard"
+            );
+
+
+        status.className =
+            "big-value";
+
+
+        if (
+            data.ml_status === "SAFE"
+        ) {
+
+            status.classList.add(
+                "risk-safe"
+            );
+
+
+            riskCard.style.borderLeftColor =
+                "#22c55e";
+
+        }
+
+
+        else if (
+            data.ml_status === "MODERATE"
+        ) {
+
+            status.classList.add(
+                "risk-moderate"
+            );
+
+
+            riskCard.style.borderLeftColor =
+                "#facc15";
+
+        }
+
+
+        else if (
+            data.ml_status === "HIGH"
+        ) {
+
+            status.classList.add(
+                "risk-high"
+            );
+
+
+            riskCard.style.borderLeftColor =
+                "#fb923c";
+
+        }
+
+
+        else {
+
+            status.classList.add(
+                "risk-critical"
+            );
+
+
+            riskCard.style.borderLeftColor =
+                "#ef4444";
+
+        }
+
+
+
+        /*
+            =========================
+            ALERT CENTER
+        =========================
+        */
+
+        const alertContainer =
+            document.getElementById(
+                "alertContainer"
+            );
+
+
+        if (
+            data.ml_status === "HIGH" ||
+            data.ml_status === "CRITICAL"
+        ) {
+
+
+            alertContainer.innerHTML = `
+
+                <div class="alert ${
+                    data.ml_status === "CRITICAL"
+                    ? "critical"
+                    : "high"
+                }">
+
+
+                    <div class="alert-title">
+
+                        🚨
+                        ${data.ml_status}
+                        LANDSLIDE RISK DETECTED
+
+                    </div>
+
+
+                    <div class="alert-text">
+
+                        ML model confidence:
+
+                        <b>
+                            ${data.ml_confidence}%
+                        </b>
+
+                        <br><br>
+
+                        Immediate monitoring
+                        and emergency
+                        preparedness recommended.
+
+                    </div>
+
+                </div>
+
+            `;
+
+        }
+
+
+        else {
+
+
+            alertContainer.innerHTML = `
+
+                <div class="alert">
+
+                    <div class="alert-title">
+
+                        ✓ No Critical Alert
+
+                    </div>
+
+
+                    <div class="alert-text">
+
+                        Current condition:
+
+                        <b>
+                            ${data.ml_status}
+                        </b>
+
+                        <br>
+
+                        Continuous monitoring active.
+
+                    </div>
+
+                </div>
+
+            `;
+
+        }
+
+
+
+        /*
+            ==================================
+            ROAD CONNECTIVITY + EMERGENCY
+            ==================================
+
+            IMPORTANT:
+
+            These values now come directly
+            from the FastAPI backend.
+
+            Backend fields:
+
+            data.road_status
+            data.emergency_priority
+        */
+
+
+        const priority =
+            document.getElementById(
+                "priority"
+            );
+
+
+        const roadStatus =
+            document.getElementById(
+                "roadStatus"
+            );
+
+
+
+        /*
+            =========================
+            GET BACKEND VALUES
+        =========================
+        */
+
+        const backendRoadStatus =
+            data.road_status ||
+            "UNKNOWN";
+
+
+        const backendPriority =
+            data.emergency_priority ||
+            "--";
+
+
+
+        /*
+            =========================
+            ROAD STATUS
+        =========================
+        */
+
+        roadStatus.innerText =
+            backendRoadStatus;
+
+
+
+        /*
+            =========================
+            ROAD COLOR
+        =========================
+        */
+
+        if (
+            backendRoadStatus ===
+            "BLOCKED"
+        ) {
+
+            roadStatus.style.color =
+                "#ef4444";
+
+        }
+
+
+        else if (
+            backendRoadStatus ===
+            "AT RISK"
+        ) {
+
+            roadStatus.style.color =
+                "#fb923c";
+
+        }
+
+
+        else if (
+            backendRoadStatus ===
+            "OPEN - MONITORING"
+        ) {
+
+            roadStatus.style.color =
+                "#facc15";
+
+        }
+
+
+        else if (
+            backendRoadStatus ===
+            "OPEN"
+        ) {
+
+            roadStatus.style.color =
+                "#4ade80";
+
+        }
+
+
+        else {
+
+            roadStatus.style.color =
+                "#8ea3ba";
+
+        }
+
+
+
+        /*
+            =========================
+            EMERGENCY PRIORITY
+        =========================
+        */
+
+        priority.innerText =
+            backendPriority;
+
+
+
+        /*
+            =========================
+            PRIORITY COLOR
+        =========================
+        */
+
+        if (
+            backendPriority ===
+            "P1"
+        ) {
+
+            priority.className =
+                "priority p1";
+
+        }
+
+
+        else if (
+            backendPriority ===
+            "P2"
+        ) {
+
+            priority.className =
+                "priority p2";
+
+        }
+
+
+        else if (
+            backendPriority ===
+            "P3"
+        ) {
+
+            priority.className =
+                "priority p3";
+
+        }
+
+
+        else {
+
+            priority.className =
+                "priority p3";
+
+        }
+
+    }
+
+
+    catch (error) {
+
+    console.log(
+        "Backend unavailable:",
+        error
+    );
+
+    connectionFailures++;
+
+    console.log(
+        "Connection failures:",
+        connectionFailures
+    );
+
+
+    /*
+        Do not immediately show OFFLINE.
+        Allow temporary Wi-Fi / HTTP failure.
+    */
+
+    if (connectionFailures >= MAX_FAILURES) {
+
+        setOffline();
+
+    }
+
+}
+
+}
+
+
+
+/*
+    =========================
+    SENSOR ONLINE
+    =========================
+*/
+
+function setSensorOnline(id) {
+
+    const element =
+        document.getElementById(id);
+
+
+    element.innerText =
+        "ACTIVE";
+
+
+    element.className =
+        "sensor-value active";
+
+}
+
+
+
+/*
+    =========================
+    COMPLETE OFFLINE STATE
+    =========================
+*/
+
+function setOffline() {
+
+
+    document.getElementById(
+        "systemStatus"
+    ).innerText =
+        "● SYSTEM OFFLINE";
+
+
+    document.getElementById(
+        "systemStatus"
+    ).style.color =
+        "#ef4444";
+
+
+
+    setSensorOffline(
+        "espStatus"
+    );
+
+
+    setSensorOffline(
+        "rainSensorStatus"
+    );
+
+
+    setSensorOffline(
+        "soilSensorStatus"
+    );
+
+
+
+    document.getElementById(
+        "time"
+    ).innerText =
+        "OFFLINE";
+
+
+
+    document.getElementById(
+        "status"
+    ).innerText =
+        "OFFLINE";
+
+
+    document.getElementById(
+        "status"
+    ).className =
+        "big-value";
+
+
+
+    document.getElementById(
+        "risk"
+    ).innerText =
+        "--";
+
+
+    document.getElementById(
+        "rain"
+    ).innerText =
+        "--";
+
+
+    document.getElementById(
+        "soil"
+    ).innerText =
+        "--";
+
+
+    document.getElementById(
+        "confidence"
+    ).innerText =
+        "--";
+
+
+
+    document.getElementById(
+        "rainAnalytics"
+    ).innerText =
+        "--";
+
+
+    document.getElementById(
+        "soilAnalytics"
+    ).innerText =
+        "--";
+
+
+    document.getElementById(
+        "riskAnalytics"
+    ).innerText =
+        "OFFLINE";
+
+
+
+    document.getElementById(
+        "rainBar"
+    ).style.width =
+        "0%";
+
+
+    document.getElementById(
+        "soilBar"
+    ).style.width =
+        "0%";
+
+
+    document.getElementById(
+        "riskBar"
+    ).style.width =
+        "0%";
+
+
+
+    /*
+        =========================
+        ML OFFLINE
+        =========================
+    */
+
+    const livePrediction =
+        document.getElementById(
+            "livePrediction"
+        );
+
+
+    livePrediction.innerText =
+        "OFFLINE";
+
+
+    livePrediction.className =
+        "model-value live-offline";
+
+
+
+    /*
+        =========================
+        ALERT OFFLINE
+        =========================
+    */
+
+    document.getElementById(
+        "alertContainer"
+    ).innerHTML = `
+
+        <div class="alert critical">
+
+            <div class="alert-title">
+
+                ⚠️ Sensor Network Offline
+
+            </div>
+
+
+            <div class="alert-text">
+
+                No fresh ESP32 sensor data
+                is currently available.
+
+            </div>
+
+        </div>
+
+    `;
+
+
+
+    /*
+        =========================
+        ROAD OFFLINE
+        =========================
+    */
+
+    document.getElementById(
+        "roadStatus"
+    ).innerText =
+        "UNKNOWN";
+
+
+    document.getElementById(
+        "roadStatus"
+    ).style.color =
+        "#8ea3ba";
+
+
+
+    /*
+        =========================
+        PRIORITY OFFLINE
+        =========================
+    */
+
+    document.getElementById(
+        "priority"
+    ).innerText =
+        "--";
+
+
+    document.getElementById(
+        "priority"
+    ).className =
+        "priority p3";
+
+}
+
+
+
+/*
+    =========================
+    SENSOR OFFLINE
+    =========================
+*/
+
+function setSensorOffline(id) {
+
+    const element =
+        document.getElementById(id);
+
+
+    element.innerText =
+        "OFFLINE";
+
+
+    element.className =
+        "sensor-value offline";
+
+}
+
+
+
+/*
+    =========================
+    FIRST UPDATE
+    =========================
+*/
+
+updateDashboard();
+
+
+
+/*
+    =========================
+    UPDATE EVERY 2 SECONDS
+    =========================
+*/
+
+setInterval(
+    updateDashboard,
+    2000
+);
+
+</script>
+
+
+</body>
+
+</html>
